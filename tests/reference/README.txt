@@ -1,0 +1,1 @@
+Public synthetic test archive. The key is PUBLIC and must never be used for real archives. Use Run_ASA.bat --archive tests\reference\sample_v2.asa --key tests\reference\PUBLIC_TEST_ONLY.key --verify. Compare expected.json and sample.txt. Do not append to the reference fixture; create a separate archive.

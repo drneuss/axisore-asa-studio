@@ -1,0 +1,25 @@
+Consolidated engineering review A–I (v3 reference release)
+A Requirements: encrypted structure, fixed geometry, independent shard authentication,
+RS parity, indexed backward/forward recovery, custom metadata, legacy tools and event
+adapter implemented. Legacy apps retained separately. Not feature-parity with prior
+GUI: cancellation, native drag/drop, advanced log explorer/filter/export, automatic
+checkpoint policy, and automatic legacy migration not implemented.
+B Preservation: no-clobber outputs, prefix preservation, retained short tails and raw
+range exports tested. OS advisory lock sidecar may be opened/updated. Legacy pip/OS
+may manage their own temporary/cache files. Test fixtures retained in build workspace;
+not all generated corruption fixtures distributed. No source archives overwritten.
+C Deployment: unchanged legacy installer and direct Python launcher reused; Windows
+not tested. Crypto dependency not bundled; existing verified local package can be copied.
+D Architecture: fixed block format intentionally increases space use. Full scan on
+append/extraction, in-memory catalogue; multi-TB performance unverified.
+E UI: real Tk test verified catalogue and filtering; no Windows DPI/drag-drop testing.
+F Recovery: verified interruption, parity and index recovery, external checkpoints;
+short tail content itself not decoded, raw preserved. Mid-file alignment shifts not
+recoverable by automatic resync. Recovery kit requires matching bootstrap copy.
+G Verification: 15 new engine tests and one GUI test passed on Linux. Legacy one-file
+v2 round trip tested; full prior suite not rerun. Physical power loss not tested.
+H Security: standard crypto primitives, no independent review; no claim of deniability,
+key zeroisation, traffic concealment or physical immutability. No network at runtime.
+I Delivery: complete reference engine source, GUI, CLI, SDK example and specifications.
+New directory installation preserves old versions; revert by using previous directory.
+Main Banknote Recorder and ScanArchive not modified by this package.

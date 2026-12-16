@@ -1,0 +1,92 @@
+AXISORE SEALED ARCHIVE — ASA FORMAT 3.0 (reference implementation 3.0.0)
+Status: experimental format, not independently cryptographically audited.
+
+1. Scope. An append-only encrypted archive with no plaintext format magic, archive
+identifier, record type, metadata, pointer, digest, compression flag or parity
+configuration. Random salts, nonces and AEAD tags are not secret. Public file length,
+filesystem metadata, and append traffic remain observable; block geometry can leak
+information about the format and profile. This is not a deniable or steganographic
+format. All integers below are unsigned big-endian. JSON is UTF-8, compact, sorted
+keys, ensure_ascii=false, no NaN. Identifiers use UUID hex strings. All format
+literal strings are ASCII. All writes use append or exclusive creation.
+
+2. Bootstrap. Three 4096-byte copies at offsets 0, 4096 and 8192. Each independently
+contains 16 random salt bytes, then 12 nonce bytes, 4052 bytes of ciphertext and a
+16-byte AES-GCM tag. Plaintext: b'AXISORE-ASA3\0', uint32 JSON length, JSON,
+random padding to 4052 bytes. JSON keys: version=3, id=16-byte hex, master=32-byte
+random master hex, parity=0/1/2/4, index_interval=1..32. Copies have independent salts,
+nonces and padding. AAD is b'ASA3 bootstrap' + one-byte copy index. At least one
+valid bootstrap is required (or a matching recovery kit). Authentic disagreement
+is an error. Password mode: scrypt N=131072,r=8,p=1, output 32 bytes, UTF-8 password.
+External 32-byte key mode: HKDF-SHA256 with the salt and info
+b'ASA3 bootstrap credential'. Caller specifies credential mode; it is not public.
+
+3. Keys. Derive 32-byte subkeys from master via HKDF-SHA256, salt=16-byte archive
+id, info b'ASA3 shards', b'ASA3 block MAC', b'ASA3 checkpoints' respectively.
+AES-256-GCM uses a random 96-bit nonce per shard and full 128-bit tag.
+
+4. Physical slots. Base=12288. Plain block=65536 bytes. Eight 8192-byte data
+shards plus r parity shards (r=0,1,2,4, chosen at creation, immutable). Shard wire
+length 8220=12 nonce +8192 ciphertext+16 tag. Slot stride=(8+r)*8220; physical
+slot s starts at 12288+s*stride. For each shard i, AAD is b'ASA3 shard' + archive
+id + uint64 slot + uint8 i. RS applied to plaintext blocks BEFORE encrypting
+ALL data and parity shards independently. GF(256), polynomial 0x11d, systematic
+identity data rows, Cauchy parity coefficients inv((i-8) XOR (16+j)). A failed
+shard tag identifies an erasure. Recover at most r erased shards, then validate
+whole-block MAC. No structural marker outside the authenticated ciphertext.
+
+5. Plain block. Descriptor D = b'ASA3BLOCK\0' + uint64 slot + uint32 metadata
+length + uint32 payload length + SHA256(metadata||payload). Block = D + metadata
++ payload + random padding + duplicate D + HMAC-SHA256(block excluding final MAC,
+using block-MAC key). Metadata maximum 12000 bytes, payload maximum 49152 bytes.
+Both descriptors must agree and lengths/slot/digest/MAC must validate.
+
+6. Logical records. All records have kind, previous_slot (null initially),
+previous_hash (SHA256 of prior plaintext complete block, null initially), back
+(up to 4 prior slots), completed (up to 4 preceding end/index slots), time (UTC
+ISO timestamp). Slot pointers translate to byte offsets using section 4.
+Start: id, file object (filename, custom JSON, date). File metadata limit 3000
+encoded bytes. Chunk: id, index starting zero, length (uncompressed), encoding
+raw/zlib, payload. Source chunks 49152 bytes, DEFLATE only if shorter; random
+padding still occupies full slot. End: id, file (duplicated), start slot, count,
+bytes, sha256 of original bytes. Index: entries (end fields plus end slot),
+previous_index. Index entries split at bounded metadata size; automatic index
+interval configurable 1..32 completed files, manual empty checkpoint allowed.
+Gap: offset, length of original trailing bytes, sha256 of entire padded slot.
+No plaintext staging needed for stream API. General events are files with
+custom.record_type=asa.event.batch/1.0, JSONL payload (Event Standard 1.0).
+
+7. Traversal and recovery. A reader can seek from EOF to last authentic slot,
+read completion/index pointers, and fall back to a physical sweep if links fail.
+Quick catalogue is not full integrity verification. A full scan authenticates
+all complete physical slots and chain links, then validates declared gap digests;
+verified interrupted slots are excluded from the logical ledger. End metadata
+can recover a destroyed start record and index entries can recover a lost end.
+File completeness requires every numbered chunk, exact size and source hash.
+Partial extraction writes surviving authenticated chunks with original byte offsets
+and a manifest. No fabricated missing bytes. Raw damaged ranges are exportable.
+Interrupted short final slot: retain original bytes, pad to physical boundary,
+append a gap declaration. If power is lost between padding and declaration,
+explicit damaged-history append acknowledgement is required. A short final slot
+itself is not decoded; raw tail can be exported. Insertion/deletion of bytes in
+the middle destroys physical alignment of later slots; no arbitrary byte-shift
+resynchronisation in this version. No in-place repair.
+
+8. External checkpoints. Encrypt compact JSON {id,size,sha256,time} with checkpoint
+key, random nonce, AAD b'ASA3 external checkpoint'. Format nonce||ciphertext||tag.
+Hash covers exact archive prefix, including any interrupted bytes. A trusted
+checkpoint retained separately detects prefix modification and truncation.
+Manual creation/verification in CLI/GUI; SDK may supply checkpoints to writer.
+Loss of newest trusted checkpoint prevents guaranteed suffix rollback detection.
+
+9. Recovery kit. Independent password protected external file: 16-byte random
+salt||nonce||ciphertext||tag. Key via scrypt above. AAD b'ASA3 recovery kit'.
+JSON {bootstrap,bootstrap_hashes}, where hashes are SHA256 of each complete
+physical bootstrap copy at kit creation. Opening with kit requires at least one
+matching bootstrap copy. Keep kit and its password separately from archive.
+Do not publish kit. Loss of all authentic bootstrap copies and usable matching
+kit material, or loss of credentials, may be unrecoverable.
+
+10. Compatibility. v3 reader requires explicit format choice, because magic is
+encrypted. v1/v2 use unchanged legacy programs/modules. No in-place conversion.
+The external extension does not itself provide confidentiality or integrity.

@@ -1,0 +1,14 @@
+ASA v3 recovery profile
+Use exact offsets from ASA_Format_v3.txt. Authenticate bootstrap, each available
+shard, reconstructed block MAC and redundant descriptors. Recover up to configured
+parity count of erased shards per block. A wholly unreadable slot may be skipped;
+report chain discontinuities. Index and end metadata provide independent recovery
+paths. A catalogue entry is not proof of recoverable content. Verify source length,
+numbered chunks and original SHA256 before reporting complete extraction. Export
+partial chunks and manifest separately when completeness fails. Export raw damaged
+ranges without modifying source. After an incomplete tail retain bytes, append pad
+and authenticated gap declaration. A crash between those operations may require
+explicit recovery authorisation. Never rewrite or truncate the original archive.
+Fixed alignment is a limitation: shifted bytes are not automatically resynchronised.
+Keep independent backups and trusted integrity checkpoints. Physical immutability
+requires external storage controls. Physical failure and multi-TB tests outstanding.

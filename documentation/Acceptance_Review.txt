@@ -1,0 +1,32 @@
+0.2.5 mandatory acceptance review A-I (partial release)
+A Requirements: Shared encrypted append-only engine, ordinary files unchanged,
+retrospective and ongoing mirroring, corrupt raw files, events, recovery reader,
+password recovery-key export, checkpoints and standalone GUI are implemented.
+Not fully met: physical immutability, every transient intermediate byte,
+zero-lag archiving, independent security audit, all desktop conventions and
+full automated restore of the directory tree. Existing v0.2.4 functionality
+retained by source continuity; full recognition regression not rerun.
+B Preservation: exclusive outputs, append-only writes, retained bad tail,
+checkpoint/lock tests, source preservation and rollback mechanism. External
+OS deletion and raw-key possession are not prevented. Pip and SQLite internal
+working-file lifecycle is outside the application append-only contract.
+C Portability: relative application paths and local optional dependency install.
+Existing Windows Python required. Windows execution/update/reversal unverified.
+D Architecture: shared source, streamed 1 MiB chunks, independent AES-GCM,
+background mirror. Repeated directory sweeps/full archive reads not yet tested
+on large long-lived archives; no performance guarantees.
+E Interface: status, installation, sync, explorer, selection, extraction,
+verification, checkpoint/recovery. Standalone GUI is initial: no cancel or
+search filter/drag-and-drop; Windows rendering untested.
+F Recovery: verified partial frame append, recovery key, authenticated prefix,
+missing-key refusal, normal close sync, retained raw corrupt file, restart
+and modified path. Simulated interrupted writes, not real power cut/disk full.
+G Tests: six engine tests, two mirror tests, two actual Linux GUI tests, four
+existing core tests and two existing ledger tests passed. Test logs provided.
+No Windows, hardware, real power failure, network or large-scale tests.
+H Security/diagnostics: authenticated encryption, key/password verification,
+status and installation log, no data uploads. Raw key local; keep separately
+protected copies. No independent cryptographic audit. Key holder can forge.
+I Delivery: source, scripts, format and limitation documentation, tests,
+rollback update; standalone package has separate install/repair/launch.
+Partial acceptance only; not certified final production release.

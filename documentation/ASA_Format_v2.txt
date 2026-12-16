@@ -1,0 +1,118 @@
+AXISORE SEALED ARCHIVE — ASA FORMAT 2
+Revision 2.0.0, 12 December 2026. Implementation specification.
+
+1. Identity and scope
+Extension .asa. A sequential authenticated encrypted container. All existing
+archive bytes are retained on append. V1 is a distinct format; the supplied
+reader dispatches by magic, never silently upgrades v1. The specification,
+reference source, synthetic interoperability fixture and tests accompany this
+release. This is not an independently reviewed or ratified standard.
+
+2. Global header
+Two identical 81-byte copies, starting at offsets 0 and 81; first frame offset
+162. Big-endian fields (Python struct >16s16s16sB32s):
+  0:16 magic ASCII AXISORE-ASA2 followed by CR LF 1A LF
+ 16:32 random archive identifier (16 bytes)
+ 32:48 random scrypt salt (16 bytes)
+ 48:49 key mode (0 external raw key; 1 password)
+ 49:81 HMAC-SHA256(root key, ASCII "ASA header v2" || bytes 0:49)
+Either authenticated copy is sufficient; conflicting authenticated copies are
+an error. Hh = SHA256(entire authenticated 81-byte copy). Loss of both copies
+may make decryption impossible even when the key survives. See crypto spec.
+
+3. Frame envelope
+Each frame begins with a 571-byte header and ends with a 571-byte footer.
+Header = 16-byte START marker + 555-byte descriptor.
+Footer = 16-byte END marker + identical descriptor.
+START hex: 89415341320d0a1a004845414421ff21
+END hex:   89415341320d0a1a005441494c21ff21
+All byte offsets are unsigned 64-bit absolute offsets from file beginning;
+0 is null. Integers are big-endian. The first descriptor section is 139 bytes
+(struct >QQIBBB12s32s4Q4QQ). Relative descriptor offsets (half-open):
+  0:8    absolute frame-header offset
+  8:16   sequence (first 1)
+ 16:20   ciphertext length n, 16..2097152, including AES-GCM tag
+ 20:21   k data shards (1 or 8)
+ 21:22   r parity shards (0,1,2,4)
+ 22:23   completion flag (0/1)
+ 23:35   random GCM nonce, 96 bits
+ 35:67   preceding descriptor SHA256 (all zero initially)
+ 67:99   four most recent preceding frame header offsets, newest first
+ 99:131  four most recent preceding completion header offsets, newest first
+131:139  most recent preceding index frame header offset (or zero)
+139:523  twelve SHA256 hashes, in physical shard order; unused slots zero
+523:555  HMAC-SHA256(descriptor key, "ASA2 descriptor" || Hh || bytes 0:523)
+A pointer must be zero or >=162 and strictly less than this frame's start.
+A descriptor authenticates independently of body and its redundant copy.
+Frame hash = SHA256(complete 555-byte descriptor). Body indirectly bound by
+all shard digests. Chain verification additionally checks sequence, pointers
+and previous hash. A chain hash alone never verifies stored payload bytes.
+
+4. Body, erasure coding and offsets
+AES-256-GCM encrypts canonical UTF-8 JSON (sort keys, compact separators,
+ensure_ascii=False; no BOM). AAD = Hh || descriptor bytes 0:139. Ciphertext
+includes GCM's 16-byte tag. Let m=ceil(n/k). Pad ciphertext with zero bytes
+to k*m, then split into k consecutive m-byte data shards. Encode optional
+parity over stored ciphertext shards, not plaintext. Supported (k,r):
+(1,0), (8,1), (8,2), (8,4). Physical body = data shards then parity shards.
+Footer offset = start + 571 + (k+r)*m. Next byte = footer offset + 571.
+SHA256 authenticates each shard using HMAC-protected descriptors. On read,
+identify missing/altered shards by digest. Reconstruct using RS if possible,
+check reconstructed digests, remove padding by taking exactly n bytes, then
+verify AES-GCM before accepting plaintext. Parity damage also remains visible.
+RS is systematic over GF(256), polynomial 0x11d, with identity first k rows;
+parity row j=0..r-1, column i=0..k-1 has coefficient inverse(j XOR (16+i)).
+Multiply coefficient and byte in GF(256), XOR products per position. Select
+any k intact shards and invert their corresponding generator submatrix in
+GF(256). No parity when k=1,r=0. Erasures beyond capacity are not corrected.
+
+5. Logical record payloads
+file.start: object with kind, id (unique UUID hex), filename, time (UTC ISO
+8601 append time), source_size and source_mtime_ns; optional relative_path,
+source_path, collection_date, centre, tags, comments and arbitrary JSON
+members. Reserved identity fields override provided metadata. Metadata is
+limited to 16000 encoded bytes per file.start. Header metadata is encrypted.
+file.chunk: kind, id, index (0-based), encoding ('raw' or 'zlib'), data
+(base64). Decode base64; if zlib, inflate a zlib-wrapped DEFLATE stream with
+strict maximum decoded length 1048576. Independent input chunks of 1 MiB
+except the last; compress only when shorter. The base64 payload is part of
+JSON, not a separate container file. No external data dependencies.
+file.end: kind, id, meta (full original file.start object), start (absolute
+start frame offset), bytes (original length), chunks, sha256 (plaintext
+file digest as lower-case hex). File completion requires matching contiguous
+chunk indices, total length, count and plaintext SHA256. Complete flag 1.
+file.start and file.chunk flag 0; other logical record kinds default flag 1.
+events: kind and rows array of original ledger event dictionaries.
+archive.recovery: kind,time,ranges [{start,end,sha256}] of raw preserved
+previously unparsed bytes (end exclusive). Verify digests against those exact
+ranges. This does not retroactively certify the missing records.
+index: kind,time,previous_index (previous index offset), complete_index
+(boolean), entries [{offset,meta,bytes,sha256,start,chunks}]. Entries summarize
+file.end records after the previous index; normal interval 32, max 32 per
+index. Explicit index append permitted. If complete_index false, do not jump
+over completions using the index alone. A valid summary may restore lost
+completion metadata; file bytes must still validate against its digest.
+An incomplete file is never silently a completed financial record.
+
+6. Navigation
+Try descriptor at EOF minus 571 as footer; if not valid search backward for
+START/END markers, authenticate candidates and validate absolute offsets and
+extent. From latest valid frame inspect completion flag, previous completion
+pointers and index pointer. Read just the encrypted metadata of completions
+and indices, skipping ordinary file chunks. A valid complete index permits
+jumping to its preceding index; keep fallback completion pointers. If an
+index fails, traverse redundant previous completion pointers instead.
+Quick catalog is not a full integrity check and normally omits unfinished
+records. A damaged/missing completion may be listed from an authenticated
+index but its file bytes are not thereby certified. Forward verification
+walks all frames, recovering from independently authenticated header/footer,
+checking both copies, shard digests, GCM, chain, gap hashes and logical file
+digests. See recovery spec for interrupted overlap and partial extraction.
+
+7. External checkpoints
+JSON fields archive_id (hex), size (byte count), sha256 (digest of entire
+raw archive prefix [0,size)), time, hmac. HMAC-SHA256(checkpoint key,
+"ASA checkpoint v2" || canonical JSON of fields except hmac). Verify tag,
+archive ID, minimum length and exact raw prefix digest. A later corruption
+changes the checkpoint result even if Reed-Solomon can recover file content.
+Keep trusted copies separately. Key wrappers remain v1 ASAK1 (see v1 spec).

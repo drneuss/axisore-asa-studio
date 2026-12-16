@@ -1,0 +1,24 @@
+test_backward_skips_payload (test_v2.V2.test_backward_skips_payload) ... ok
+test_checkpoint_rejection_before_recovery_write (test_v2.V2.test_checkpoint_rejection_before_recovery_write) ... ok
+test_corrupt_two_shards (test_v2.V2.test_corrupt_two_shards) ... ok
+test_corruption_beyond_redundancy (test_v2.V2.test_corruption_beyond_redundancy) ... ok
+test_events_and_cancel (test_v2.V2.test_events_and_cancel) ... ok
+test_explicit_append_after_unrecoverable_history (test_v2.V2.test_explicit_append_after_unrecoverable_history) ... ok
+test_index_acceleration_and_fallback (test_v2.V2.test_index_acceleration_and_fallback) ... ok
+test_key_and_password (test_v2.V2.test_key_and_password) ... ok
+test_legacy (test_v2.V2.test_legacy) ... ok
+test_lock (test_v2.V2.test_lock) ... ok
+test_partial_record_and_no_parity (test_v2.V2.test_partial_record_and_no_parity) ... ok
+test_real_interrupted_frame_resync (test_v2.V2.test_real_interrupted_frame_resync) ... ok
+test_redundant_descriptors (test_v2.V2.test_redundant_descriptors) ... ok
+test_redundant_metadata (test_v2.V2.test_redundant_metadata) ... ok
+test_roundtrip (test_v2.V2.test_roundtrip) ... ok
+test_rs_all_two_erasures (test_v2.V2.test_rs_all_two_erasures) ... ok
+test_rs_four_erasures (test_v2.V2.test_rs_four_erasures) ... ok
+test_skip_destroyed_completion (test_v2.V2.test_skip_destroyed_completion) ... ok
+test_tail_and_checkpoint (test_v2.V2.test_tail_and_checkpoint) ... ok
+
+----------------------------------------------------------------------
+Ran 19 tests in 6.226s
+
+OK

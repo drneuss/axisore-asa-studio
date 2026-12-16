@@ -1,0 +1,14 @@
+Axisore Sealed Archive 3.1.0 — key-dependent resynchronisation
+Extract to a new enclosing directory. Do not replace existing applications or archives.
+Run Axisore_ASA_Install.bat, then Axisore_ASA3_Launch.bat. Existing compatible
+private dependencies may be reused as documented in START_HERE_v3.txt.
+New v3.1 archives use unique per-shard markers. Open v3 / v3.1 reads both formats;
+existing 3.0 files stay 3.0 and do not gain markers. V1/v2 launchers retained.
+Open a damaged archive and select Verify fully; inspect warnings and export
+surviving files or raw damaged ranges. Recovery lookahead adjusts how many missing
+logical slots can be bypassed; higher settings can take much longer. The CLI
+supports --resync-lookahead and --allow-damaged; the latter is not a repair.
+SDK: import axisore_asa.asa_v31 and use create/Archive/writer; event adapter
+asa_v3_events unchanged. No new third-party runtime dependency.
+See four versioned v3.1 specifications and acceptance review. Keep independent
+backups, trusted checkpoints and recovery keys. Experimental, not audited.

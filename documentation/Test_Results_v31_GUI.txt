@@ -1,0 +1,11 @@
+test_shifted_catalogue_and_recovery_depth (test_v31_gui.GUI31.test_shifted_catalogue_and_recovery_depth) ... ok
+test_actual_widgets (test_v3_gui.GUI.test_actual_widgets) ... invalid command name "139828723129920poll"
+    while executing
+"139828723129920poll"
+    ("after" script)
+ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.557s
+
+OK

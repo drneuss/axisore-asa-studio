@@ -1,0 +1,33 @@
+{
+  "files": {
+    "6501c92f23eb4a4583044c25a1cd8629": {
+      "back": [
+        1,
+        0
+      ],
+      "bytes": 33,
+      "completed": [],
+      "count": 1,
+      "file": {
+        "custom": {
+          "logical_date": "2026-12-12",
+          "tag": "public test only"
+        },
+        "date": "2026-12-12T12:17:40.744943+00:00",
+        "filename": "reference.txt"
+      },
+      "id": "6501c92f23eb4a4583044c25a1cd8629",
+      "kind": "end",
+      "previous_hash": "1668959470b9194af0c45f168c2f4920d3f606f4f97455efdc976d22e91e8355",
+      "previous_slot": 1,
+      "sha256": "cfb19405679ddf44329c54e75b06bbbe56378dd81b3a1bd5e0aaa8095d4939b1",
+      "start": 0,
+      "time": "2026-12-12T12:17:40.756830+00:00",
+      "end": 2
+    }
+  },
+  "issues": [
+    "Physical resynchronisation: expected slot 1 shard 1 at 102916, found slot 1 shard 1 at 102917"
+  ],
+  "indexes": 1
+}

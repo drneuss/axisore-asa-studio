@@ -1,0 +1,45 @@
+ASA v2 — RECOVERY SPECIFICATION
+
+1. No operation rewrites, deletes, truncates or compacts an archive.
+2. A valid redundant global header is sufficient; report a failed copy.
+3. A frame can be read from either authenticated descriptor. If both copies
+   fail, use independent later descriptors, pointers and bounded marker search.
+4. Do not accept a candidate solely by magic. Check HMAC, offsets, sizes and
+   GCM payload. If a valid start claims a region overlapping a later valid
+   resumed frame and the footer is absent/invalid, prefer the later validated
+   resumed frame and preserve the interrupted bytes as a gap. Recovery must
+   not swallow a new header inside a previously interrupted body or footer.
+5. Independent frame payloads can be recovered even when the chain is broken.
+   Report chain discontinuities separately. A complete extracted file requires
+   authenticated content and matching plaintext digest, even if unrelated
+   records fail. A missing file.start can be reconstructed from file.end; a
+   missing file.end can be reconstructed from authenticated index metadata.
+6. Optional parity reconstructs up to r erased shards per frame, in memory.
+   A damaged shard is identified by its authenticated digest. Bad parity is
+   reported. Verify recovered data shard digests and AES-GCM before use.
+   No in-place repair. Excessive damage results in partial/unrecoverable data.
+7. Partial extraction produces a new .partial directory with original-position
+   chunk fragments and recovery.json (indices, byte offsets, length, digests).
+   No missing bytes are invented or silently concatenated as a complete file.
+   If a valid descriptor and full authenticated body survive but footer was
+   never completed, recover that body as uncommitted data from the gap. It is
+   not accepted as a new committed sequence or completed file. Raw gap bytes
+   may also be exported with offsets and hashes for independent investigation.
+8. A later append records raw gap digests in an archive.recovery frame before
+   writing new files. The original bad bytes remain. A default writer refuses
+   known unrecoverable committed payloads or broken chains; an explicitly
+   authorized recovery append can proceed with that condition visible. Trusted
+   checkpoint mismatch blocks normal writes even in recovery mode. Preserve
+   original and checkpoint, use a separate recovery copy if necessary.
+9. A checkpoint verifies the raw prefix, not subsequent bytes. Reconstructed
+   contents do not cause a previously changed raw prefix to pass verification.
+10. Quick catalog may skip data and show incomplete coverage; full verification
+    is mandatory before treating the entire archive as intact. Ledger export
+    refuses missing committed history. Partial files remain retrievable.
+11. Hardware/OS durability: fsync at logical completion and writer exit, but
+    interrupted writes and volatile device caches can lose bytes. No recovery
+    of data never written. Header loss beyond redundancy, total medium failure,
+    or key loss require independent backups or are unrecoverable.
+12. V1 reader retained with its original limitations: a broken frame chain
+    prevents certification of later v1 records. V2 recovery features do not
+    magically repair a v1 container. No destructive format conversion.

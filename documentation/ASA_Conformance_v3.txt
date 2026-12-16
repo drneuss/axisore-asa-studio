@@ -1,0 +1,9 @@
+ASA v3 conformance (reference release)
+Implementations must follow exact byte sizes, algorithm parameters, AAD domains,
+metadata bounds and logical record structure in ASA_Format_v3.txt. Reject wrong
+credentials and unauthenticated shards. Recover erasures only within parity capacity;
+never label incomplete/unverified data complete. Preserve existing archive prefixes
+on append; use exclusive creation for exports. Distinguish catalogue, verification,
+recovery and append outcomes. Preserve v1/v2 compatibility as separate readers.
+Reference implementation, test archive/key and expected SHA256 are supplied.
+No independent implementation has yet certified interoperability.

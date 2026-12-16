@@ -1,0 +1,15 @@
+ASA 3.1 recovery delta: no in-place repair. Open with the correct key/password,
+select Recovery lookahead (default 64, max 4096) if a region is unresolved, then
+Verify fully. Resynchronisation locates surviving per-shard and commit markers,
+including following a byte insertion or deletion. A displaced intact shard can
+still authenticate because its AAD uses the logical slot rather than physical
+byte offset. Default r=2 corrects at most two missing/invalid shards per block.
+Commit markers are duplicated; loss of both marks the block uncommitted/unreadable.
+Retain original bytes; export authenticated files or partial chunks and raw
+ranges with their manifest. A recovered file is complete only if all chunks,
+size and original hash verify; archive issues remain reported. Compare external
+checkpoints to detect any byte change, even when the file is recovered perfectly.
+Interrupted tail is retained and declared using an authenticated range digest.
+Use explicit recovery append only after understanding damage. For substantial
+unresolved tails, append is refused; larger lookahead or a new archive is safer.
+Fixed bootstrap geometry and matching recovery-kit requirement are unchanged.

@@ -1,0 +1,11 @@
+test_crash_partial_tail_resynchronises_and_is_retained (__main__.ASA.test_crash_partial_tail_resynchronises_and_is_retained) ... ok
+test_events_and_db_reconstruction (__main__.ASA.test_events_and_db_reconstruction) ... ok
+test_multichunk_append_prefix_extract_and_collision (__main__.ASA.test_multichunk_append_prefix_extract_and_collision) ... ok
+test_partial_authenticated_chunks_and_lock (__main__.ASA.test_partial_authenticated_chunks_and_lock) ... ok
+test_password_recovery_key (__main__.ASA.test_password_recovery_key) ... ok
+test_truncation_and_tamper (__main__.ASA.test_truncation_and_tamper) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 2.725s
+
+OK

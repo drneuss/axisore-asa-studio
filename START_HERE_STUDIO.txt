@@ -1,0 +1,14 @@
+AXISORE ASA STUDIO 0.1.0 — INITIAL UNIFIED DESKTOP RELEASE
+
+1. Extract the entire Axisore_ASA_Studio_0.1.0 directory to a location of your choice.
+2. Windows: run Axisore_ASA_Studio_Install.bat once. Then run Axisore_ASA_Studio_Launch.bat.
+   If the interpreter probe fails, install a compatible 64-bit CPython 3.12, 3.13 or 3.14 with Tk and pip, or set AXISORE_ASA_PYTHON to its full executable path. This package does not bundle the Python runtime.
+   Existing functional cryptography is reused; if missing, the retained reference dependency installer uses local wheels first, then downloads missing wheels into downloads/asa. Internet is only needed to acquire missing dependencies. Repair uses the same installer without replacing existing dependency folders.
+3. On a system with Python, Tk and cryptography already installed: python -B Axisore_ASA_Studio.py
+4. New: choose ASA 1, 2 (engine 2.0.1), 3.0 or 3.1, a new archive filename and credential. Open: auto-detect public legacy headers or authenticate encrypted v3 bootstrap; force a format if needed.
+5. Use the main catalogue for append/browse/verify/extract and Events tab for event records. Recovery and Catalogue menus contain the advanced operations. Diagnostics tab includes verification findings and session information.
+6. Keep keys/recovery kits and trusted checkpoint copies independently of the archive. The .lock sidecar is persistent. Do not remove it during use. Adjacent checkpoints are checked before new writes and automatically appended after successful Studio append/index/event operations. Move an archive with its relevant sidecars and credential material; preserve original versions.
+7. Existing formats are never automatically converted. No delete, truncate, compact, overwrite or in-place repair command is provided.
+8. Read documentation/Studio_Manual.txt and documentation/Studio_Acceptance.txt for exact scope and limitations. This is a starting-point release, not audited production software. Test with copies first.
+
+Original standalone and event launchers remain in this distribution for historical compatibility. Use the Studio-named launcher for the new unified application. Original distributions, SDKs, specifications and original source are retained in previous_versions/ and documentation/. Test-only keys and fixtures are not suitable for real archives.

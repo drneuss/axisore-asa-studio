@@ -1,0 +1,52 @@
+{
+  "issues": [
+    "Physical resynchronisation: expected slot 1 shard 1 at 102916, found slot 1 shard 1 at 102917"
+  ],
+  "damage": [
+    {
+      "slot": 1,
+      "shards": [
+        0
+      ],
+      "recovered": true
+    }
+  ],
+  "invalid": [],
+  "indexes": [
+    3
+  ],
+  "tail": 0,
+  "last": 3,
+  "last_hash": "833b5cae3be3cacf635cef25ceb34001e19263004edd16d8a9752f3db7c74325",
+  "gaps": [],
+  "shifts": [
+    {
+      "expected_slot": 1,
+      "expected_shard": 1,
+      "expected_offset": 102916,
+      "found_slot": 1,
+      "found_shard": 1,
+      "found_offset": 102917
+    }
+  ],
+  "raw_ranges": [
+    [
+      102916,
+      16,
+      "resynchronisation transition"
+    ],
+    [
+      94680,
+      8236,
+      "damaged shard"
+    ]
+  ],
+  "last_commit": 3,
+  "tail_start": 341857,
+  "verification": {
+    "6501c92f23eb4a4583044c25a1cd8629": {
+      "complete": true,
+      "bytes_verified": 33
+    }
+  }
+}

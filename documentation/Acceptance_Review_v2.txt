@@ -1,0 +1,31 @@
+MANDATORY PRE-DELIVERY ACCEPTANCE REVIEW — ASA 2.0.0
+A Requirements: v2 metadata, dual descriptors, multi-back pointers, index,
+forward/reverse search, RS erasure correction, partial/raw recovery, checkpoint,
+legacy support implemented and tested. Standalone release only. V1 unchanged.
+B Preservation: appends prefix-tested, no-clobber output tested, failed data
+retained, source not modified, checkpoint mismatch preflight tested. OS/pip
+internal file lifecycle not fully controlled. Source mutation during read not
+snapshotted. No claim physical immutability.
+C Deployment: Windows 10 x64 design, retained installer, local deps, previous
+version archived, no new dependency for RS. Windows installation and relocation
+not tested; Python external runtime; missing wheels may require internet.
+D Architecture/performance: bounded shard/frame buffers and indexed catalog.
+Full verification, appends and extraction are not yet incremental at terabyte
+scale. Representative moderate synthetic workload only; no multi-TB test.
+E UI: Linux Tk tested, search, multi-select, copy, sort, scroll, detail, metadata,
+recovery controls. Native Windows DPI, native drag/drop, preference continuity,
+complete keyboard coverage and UI scalability not fully implemented/tested.
+F Recovery: actual byte-truncation simulation at header/body/footer, corrupt
+shards and descriptor tests; appends do not change old prefix. Physical crash
+and fsync/device durability unverified. External checkpoints require separate
+trusted storage. Rollback via old application; no destructive format migration.
+G Tests: see versioned results. Real Linux source/GUI/CLI verification; no
+Windows target-platform execution, external cryptographic audit, independent
+reader implementation, fuzz campaign or storage hardware certification.
+H Diagnostics/security: authenticated data, local processing, protected key
+export, unique GUI/installation logs. No cloud services/telemetry. User-supplied
+password strength not enforced beyond nonempty. Keys must be backed up.
+I Delivery: complete source, tests, fixtures, versioned specs, old release,
+launch/install/repair. This is a tested development release, not final full
+51-provision compliance or production certification. Outstanding limitations
+are also disclosed in README. Stop at authorized standalone format scope.

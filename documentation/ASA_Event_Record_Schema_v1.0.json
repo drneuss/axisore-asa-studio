@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ASA Event Record 1.0",
+  "type": "object",
+  "required": ["schema", "event_id", "timestamp", "application", "action", "severity", "outcome"],
+  "properties": {
+    "schema": {"const": "asa.event/1.0"},
+    "event_id": {"type": "string", "minLength": 1},
+    "timestamp": {"type": "string", "format": "date-time"},
+    "application": {"type": "string", "minLength": 1},
+    "action": {"type": "string", "minLength": 1},
+    "severity": {"enum": ["debug", "info", "notice", "warning", "error", "critical", "unknown"]},
+    "outcome": {"enum": ["attempt", "success", "failure", "cancelled", "pending", "recorded", "unknown"]},
+    "operation_id": {"type": "string"}, "actor": {"type": "string"},
+    "entity_type": {"type": "string"}, "entity_id": {"type": "string"},
+    "message": {"type": "string"}, "before": {}, "after": {}, "metadata": {"type": "object"}
+  },
+  "additionalProperties": true
+}

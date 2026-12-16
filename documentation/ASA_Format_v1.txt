@@ -1,0 +1,69 @@
+AXISORE SEALED ARCHIVE (ASA) — FORMAT 1
+Independent reader specification and limitations
+
+Cryptography: cryptography library AES-256-GCM, random 96-bit nonce per frame,
+HMAC-SHA256 header/checkpoints, SHA-256 record linkage. Password archives derive
+a 32-byte key using scrypt N=131072, r=8, p=1, 16-byte random salt. No custom
+cipher or encryption algorithm. This is an application-specific container,
+not a published third-party archive standard or independently security-audited format.
+
+All integer fields big-endian. Header: struct >16s16s16sB32s, 81 bytes:
+magic AXISORE-ASA1\r\n\x1a\n (literal escapes), random 16-byte archive ID,
+random 16-byte salt, mode byte (0=raw external key, 1=password derived),
+HMAC(key, ASCII "ASA header v1" concatenated with first 49 bytes).
+Header SHA-256 is associated data for every authenticated frame.
+
+Frame header: struct >16sIQ32s12s (72 bytes). Marker hex
+89415341310d0a1a004652414d45ff21; uint32 ciphertext byte length (including
+16-byte GCM tag); uint64 sequence starting at 1; previous frame SHA-256
+(32 zero bytes for first); 12-byte random nonce. AESGCM encrypts UTF-8 JSON
+(sorted keys, compact separators, ensure_ascii=False); AAD=header SHA-256 +
+complete frame header. Next frame prev hash = SHA256(frame header+ciphertext).
+Ciphertext size <= 2 MiB. File content is streamed in 1 MiB chunks; chunk data
+is base64 of raw bytes or zlib compression when smaller. All metadata is in
+ciphertext. File length, SHA256 and chunk count in file.end authenticate the
+complete logical record. Each file.start, file.chunk, file.end has a unique
+logical record ID (same ID for all frames of one occurrence). Every occurrence
+is retained, including duplicate content. Mirror deduplicates only the same
+observed relative path and content hash. File.end is absent on interrupted
+record, but authenticated file.chunk frames can be recovered explicitly.
+
+Frame kinds: file.start (id, filename, time, provenance metadata); file.chunk
+(id, index, encoding, data); file.end (id, sha256, bytes, chunks); events
+(rows of original database event fields); archive.recovery (time, ranges of
+previously unparsed bytes with start/end offsets and SHA256). The reader
+searches for frame markers when a partial write cannot be parsed. A candidate
+must authenticate and link to the previous valid frame before it is accepted.
+Unparsed bytes remain in place. Later resumed records authenticate their
+observed damaged ranges. If an authenticated chain link is missing, later
+records are not certified and the writer refuses to append. Recovery of the
+authenticated prefix and incomplete chunks is possible with explicit consent.
+
+Checkpoint: canonical JSON of archive_id (hex), seq, head (hex), size (bytes),
+time; hmac is hex HMAC-SHA256 over ASCII "ASA checkpoint v1" + canonical JSON
+of those fields excluding hmac. Checkpoints verify that a known authenticated
+prefix exists and the archive is at least the recorded size; verification of a
+checkpoint is not certification of subsequent frames. Retain independent
+trusted copies away from the archive. Checkpoint sidecars alone are not WORM.
+
+Recovery-key file: ASAK1 (5 ASCII bytes), 16-byte salt, 12-byte nonce,
+48-byte AES-GCM ciphertext/tag of the raw 32-byte key; scrypt as above;
+AAD ASCII "ASA recovery key v1". Integrated Banknote Recorder uses a locally
+stored random raw key. It is not password-protected at rest; moving archive
+and raw key together permits decryption. Export a password-wrapped recovery
+key using the explorer and store separately. Loss of all key copies means
+loss of access. Weak passwords offer weak protection against offline guessing.
+
+Advisory file lock sidecar prevents cooperating simultaneous writers. No
+rewrite, truncate, or remove API. OS administrators or a malicious holder of
+the key can still destroy or recreate the archive. A valid suffix can be
+removed if no independent checkpoint covers it. No claim of physical
+immutability or resistance to a compromised machine. Use offline copies or
+WORM for physical preservation. A single file alone is not a backup.
+
+Incomplete bytes not yet delivered by the OS cannot be recovered. Unparsed
+bytes are retained physically, not necessarily decryptable. Source files
+already lost before mirroring cannot be reconstructed. Files present in the
+ordinary archive remain an independent source. Standalone DB reconstruction
+recreates the event table in a NEW SQLite file; it does not automatically
+restore the entire image directory tree or replace a live database.

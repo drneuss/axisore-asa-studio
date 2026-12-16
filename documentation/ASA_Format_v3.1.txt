@@ -1,0 +1,74 @@
+AXISORE SEALED ARCHIVE — FORMAT 3.1, reference implementation 3.1.0
+Normative delta to ASA_Format_v3.txt; all unchanged fields and algorithms are inherited.
+Experimental format; independent security audit outstanding.
+
+1. Bootstrap. Same three 4096-byte encrypted copies and bootstrap encoding, except
+   JSON version is integer 31. A 3.0 bootstrap uses integer 3 and its original
+   physical layout. New reader dispatches by authenticated version; old 3.0 reader
+   cannot interpret 3.1. No archive conversion or rewriting. The archive ID/master,
+   parity profile, credentials, and base offset 12288 are unchanged. The bootstrap
+   copies still use fixed offsets. No resynchronisation of the bootstrap itself.
+2. Marker key: HKDF-SHA256(master, salt=archive ID, info ASCII
+   'ASA3.1 resynchronisation markers', output 32 bytes). Marker M(s,i) is the first
+   16 bytes of HMAC-SHA256(marker key, uint64BE logical slot || uint8 index).
+   For each shard i=0..(8+r-1), store M(s,i) then the unchanged 8220-byte AEAD
+   shard. Follow with M(s,254) then M(s,255), two independent commit markers.
+   The 65536-byte plaintext block, descriptors, MAC, RS code, shard AAD and
+   payload compression remain unchanged. No plaintext version, slot or type.
+   A marker is a key-dependent pseudorandom locator, NOT ciphertext or standalone
+   payload authentication. Block acceptance still requires AES-GCM, sufficient
+   shards, whole-block MAC, matching descriptors and digest. At least one commit
+   marker must survive. The writer emits both and flushes, then reads back bytes
+   and authenticates the block before reporting success. At least one complete
+   commit marker establishes that all shards had been emitted, not that all
+   bytes necessarily survived a physical power failure.
+3. Nominal stride=(8+r)*(16+8220)+32; r=0/1/2/4. For r=2, stride=82392,
+   overhead 192 bytes relative to the 82200-byte v3.0 slot (~0.234%). Nominal
+   offset=12288+s*stride only in the absence of shifts or retained incomplete
+   bytes. All existing slot pointers are logical, not current physical offsets.
+   Map logical slot/shard to discovered physical byte offset. Index entries and
+   checkpoint mechanisms remain as in v3.0. Markers add no public repeated magic.
+4. Discover: start at base; try the next expected marker at predicted position.
+   If absent, search from end of last located marker, not predicted offset (which
+   may be after the true marker). Search windows of 1 MiB plus 15 overlap bytes,
+   matching unique expected marker values for the remaining current slot and up
+   to N subsequent logical slots; select earliest physical match. Default N=64,
+   user-selectable 1..4096. Recover independent shards by their markers and AEAD.
+   Missing/damaged marker or tag counts as shard erasure; no fabricated bytes.
+   Verify full plaintext exactly as 3.0. Missing both commit markers means slot
+   is not treated as committed even if data shards survive. Report physical
+   resync transitions, recovered damage, invalid slots and unrecognised tail.
+   Full scan uses this map; quick catalog follows original logical completion
+   links on aligned data and falls back to full scan for resynchronised data.
+5. Interrupted append: do not pad or truncate an unfinished physical tail.
+   Reserve every observed slot ID, append a new 'resync_gap' block containing
+   original physical offset, length, SHA256 of exact retained trailing bytes,
+   aborted_slots list. An authenticated declaration can exclude only slots
+   without an accepted block. The digest can be checked at original offset or
+   immediately before the declaration using surviving marker positions and
+   nominal within-block offsets. Record remains historical. Report physical
+   shifts even when interrupted bytes are correctly declared. Resume subsequent
+   logical writes after the gap record. Explicit allow_damaged needed for known
+   missing committed history or chain/digest breaks. Refuse append if unresolved
+   trailing range is at least a nominal slot, even with allow_damaged; try larger
+   lookahead or separate archive. Small unrecognised tails cannot prove absence
+   of prior undiscovered records. Keep trusted checkpoints independently.
+6. Files, events, archive verification, metadata, index records, partial chunk
+   extraction, raw damage exports, encrypted recovery kit and checkpoints retain
+   original semantics. Raw exports include detected physical transitions, bad
+   shard ranges, declared interrupted bytes and unrecognised tail; a transition
+   range is diagnostic context, not an exact reconstruction of missing bytes.
+7. Recovery limits: byte insertion/deletion after bootstrap, marker survival,
+   search depth, parity, and surviving commit marker determine recovery. Whole
+   lost blocks cannot be reconstructed by other blocks' parity. Deletion that
+   removes more consecutive logical slots than lookahead may disconnect search;
+   increase depth or use separate forensic recovery. A long unresolved tail
+   is not silently accepted. Fixed bootstrap offsets/recovery kit matching rules
+   unchanged; damage to all bootstrap copies or shifts within bootstrap may
+   prevent open. No automatic all-bootstrap recovery. Full marker discovery scans
+   the archive on initial open and on external file changes; maps cached in RAM.
+   Searching large unknown ranges and high lookahead can be slow. 64-bit process
+   and sufficient virtual address space needed for memory mapping. No claim of
+   deniability: length, growth, timing, filesystem metadata, geometry and repeated
+   observations can leak structure. No physical immutability or guarantee of
+   maliciously controlled OS or storage. No in-place repair or migration.

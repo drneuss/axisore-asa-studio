@@ -1,0 +1,20 @@
+ASA v2 — IMPLEMENTATION CONFORMANCE
+
+A conforming writer must use the documented markers, binary layout, AES-GCM,
+HKDF, HMAC, shard encoding, metadata rules and absolute offsets; must preserve
+existing bytes, reject output-name collisions, and hold an exclusive cooperating
+writer lock. It must retain interruption evidence and never mark a partial file
+complete without authenticated metadata and matching content. A compliant reader
+must reject incorrect keys/unauthenticated plaintext; authenticate descriptors
+before trusting offsets or allocation lengths; enforce the chunk/frame limits;
+separately report physical damage, chain discontinuity, verified file content,
+quick catalog state and recovered fragments. It must never silently substitute
+corrupt data. Unknown JSON record kinds may be retained and skipped without
+interpreting their semantics. Unsupported format versions require rejection.
+Readers should support forward and backward navigation and fail safely on
+malformed inputs. V1 compatibility is provided by a distinct reader. A future
+compatible implementation must pass the synthetic reference fixture, verify
+known output hashes, test correct/wrong keys, redundant descriptors, broken
+frames, backward jumps, RS recovery limits, interrupted writes and collision
+prevention. Independent implementations and externally reviewed test vectors
+are still needed before declaring a formal archival standard.

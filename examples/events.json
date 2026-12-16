@@ -1,0 +1,4 @@
+[
+ {"action":"centre.rename","operation_id":"demo-operation","outcome":"attempt","before":{"name":"Centre A"},"after":{"name":"Example Centre A"}},
+ {"action":"centre.rename","operation_id":"demo-operation","outcome":"success","before":{"name":"Centre A"},"after":{"name":"Example Centre A"},"metadata":{"collection_date":"2000-01-01"}}
+]

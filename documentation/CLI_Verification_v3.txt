@@ -1,0 +1,18 @@
+{
+  "issues": [],
+  "damage": [],
+  "invalid": [],
+  "indexes": [
+    3
+  ],
+  "tail": 0,
+  "last": 3,
+  "last_hash": "bffa4a3ba88eac463d318e21fd1cdd51de326fcc506c60713023cedaaba1a8ff",
+  "gaps": [],
+  "verification": {
+    "f9ce7712171947c9a3ab003f44c72c0e": {
+      "complete": true,
+      "bytes_verified": 22
+    }
+  }
+}

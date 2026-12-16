@@ -1,0 +1,12 @@
+ASA 3.1 conformance delta: implement ASA v3 plus version 31 dispatch, marker
+construction and per-shard discovery as specified in ASA_Format_v3.1.txt.
+Readers MUST authenticate each accepted shard, block and file, distinguish
+uncommitted blocks and report physical shifts, missing records and incomplete
+files. They MUST NOT silently treat a recovered archive as byte-identical to the
+original. A conforming writer MUST append only, write both commit markers after
+all shards, flush and verify new bytes; it MUST NOT truncate interrupted bytes.
+Any declared gap MUST preserve and authenticate raw bytes; missing records cannot
+be represented as complete. Existing 3.0 archives retain original geometry.
+Reference test archive, shifted archive, public test key, expected content hashes,
+engine and GUI tests are included. The reader search bound is implementation
+configurable and MUST be disclosed. Independent conformance/security audit pending.

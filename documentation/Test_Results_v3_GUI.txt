@@ -1,0 +1,6 @@
+test_actual_widgets (test_v3_gui.GUI.test_actual_widgets) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.365s
+
+OK

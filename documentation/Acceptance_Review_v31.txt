@@ -1,0 +1,25 @@
+Mandatory pre-delivery review — 3.1.0, scope: resynchronisation extension
+A Requirements: marker confidentiality, shard/commit redundancy, shifted recovery,
+  append-only retention, metadata/index navigation, event compatibility implemented.
+  Existing 3.0 and v2 readers retained. No new Banknote/ScanArchive integration.
+B Preservation: test sources and previous distributions retained; immutable-prefix,
+  shifted source unchanged, exclusive extraction, checkpoint and raw export tests.
+  Test-generated data remains in build workspace; only fixtures/test source shipped.
+C Portability: inherited installer and launchers, no new dependencies. Actual Windows
+  install/launch and relocation unverified; dependency binaries not bundled.
+D Architecture: independent new module; normal append updates cached marker map
+  incrementally; full initial scan and bounded lookahead can be expensive. Very
+  large/multi-TB workload and physical power-loss tests not performed.
+E Interface: existing v3 GUI, optional recovery lookahead; tested actual widgets on
+  Linux. Native drag/drop, cancellation and full parity with v2 still outstanding.
+F Persistence: interrupted tail retained; new gap and append authenticated. Physical
+  media immutability not guaranteed. Bootstrap shifts/all-bootstrap loss still
+  limitations, as are both commit markers lost and gaps beyond search depth.
+G Testing: actual engine/GUI tests and prior regression tests; see results files.
+  No claim of Windows execution. No independent cryptographic audit.
+H Diagnostics/security: errors, shift/damage reports and raw exports; no public
+  fixed marker. Key-dependent markers do not establish deniability. Original
+  legacy GUI logging not expanded beyond authorised scope.
+I Delivery: complete standalone + headless SDK, sources/specs/reference fixtures,
+  previous package in retired; ZIPs have single top-level directory. No in-place
+  conversion; keep old version for rollback. New format remains experimental.

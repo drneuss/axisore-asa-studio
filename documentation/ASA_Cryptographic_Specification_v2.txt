@@ -1,0 +1,37 @@
+ASA v2 — CRYPTOGRAPHIC SPECIFICATION AND THREAT MODEL
+
+Root key: 32 cryptographically random bytes (external mode), or scrypt
+N=131072,r=8,p=1, 16-byte header salt, 32-byte output, UTF-8 password.
+Mode 1 may also be opened with its derived key exported as a recovery key.
+Global header HMAC uses root key. Three distinct 32-byte subkeys use standard
+HKDF-SHA256 with salt = 16-byte archive identifier, IKM = root key, info:
+  ASA2 frame encryption
+  ASA2 descriptor authentication
+  ASA2 checkpoint authentication
+Exactly those ASCII strings, no terminator. AES-256-GCM frame encryption,
+random 96-bit nonces, 128-bit tag. HMAC-SHA256 authenticates descriptors and
+checkpoints with distinct subkeys. SHA-256 shard hashes are authenticated by
+the descriptor HMAC; compression and RS redundancy do not replace GCM.
+The reader validates the GCM tag even after successful erasure reconstruction.
+No custom cryptographic primitive. RS implementation is a local erasure-code
+implementation and has not undergone independent review.
+
+Private metadata: names, dates, centres, comments, record types and source
+paths are encrypted. Public structural data include archive identifier, salt,
+key mode, lengths, parity counts, frame/sequence positions, pointer offsets,
+completion flags, nonce, shard hashes and authentication tags. An observer can
+infer file/activity patterns from length and layout; this is not anonymity.
+An attacker without the key cannot legitimately authenticate new metadata or
+payloads. Hash-linked descriptors detect many structural modifications; raw
+prefix checkpoints detect truncation or replacement of a previously witnessed
+prefix. Without a trusted checkpoint, removing a valid suffix may be invisible.
+A key holder or system administrator can recreate/destroy the archive and
+checkpoints. Physical immutability needs independent copies/WORM storage.
+
+V1 key wrapping retained: ASAK1, 16-byte salt, 12-byte nonce, 48-byte AES-GCM
+ciphertext/tag for 32-byte root key; scrypt as above; AAD ASCII
+"ASA recovery key v1". Store protected recovery keys independently. Losing
+all keys/passwords is unrecoverable. Weak passwords permit offline guessing.
+Random nonces are not a mathematical uniqueness guarantee; very high frame
+counts should be reviewed before production use. No independent security audit,
+formal proof of the container protocol or production-scale fault certification.

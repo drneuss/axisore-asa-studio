@@ -1,0 +1,48 @@
+ASA 2.0.0 release results — Linux Python 3.13, cryptography 46.0.4; GUI via Xvfb
+test_backward_skips_payload (__main__.V2.test_backward_skips_payload) ... ok
+test_checkpoint_rejection_before_recovery_write (__main__.V2.test_checkpoint_rejection_before_recovery_write) ... ok
+test_corrupt_two_shards (__main__.V2.test_corrupt_two_shards) ... ok
+test_corruption_beyond_redundancy (__main__.V2.test_corruption_beyond_redundancy) ... ok
+test_events_and_cancel (__main__.V2.test_events_and_cancel) ... ok
+test_explicit_append_after_unrecoverable_history (__main__.V2.test_explicit_append_after_unrecoverable_history) ... ok
+test_index_acceleration_and_fallback (__main__.V2.test_index_acceleration_and_fallback) ... ok
+test_key_and_password (__main__.V2.test_key_and_password) ... ok
+test_legacy (__main__.V2.test_legacy) ... ok
+test_lock (__main__.V2.test_lock) ... ok
+test_partial_record_and_no_parity (__main__.V2.test_partial_record_and_no_parity) ... ok
+test_real_interrupted_frame_resync (__main__.V2.test_real_interrupted_frame_resync) ... ok
+test_redundant_descriptors (__main__.V2.test_redundant_descriptors) ... ok
+test_redundant_metadata (__main__.V2.test_redundant_metadata) ... ok
+test_roundtrip (__main__.V2.test_roundtrip) ... ok
+test_rs_all_two_erasures (__main__.V2.test_rs_all_two_erasures) ... ok
+test_rs_four_erasures (__main__.V2.test_rs_four_erasures) ... ok
+test_skip_destroyed_completion (__main__.V2.test_skip_destroyed_completion) ... ok
+test_tail_and_checkpoint (__main__.V2.test_tail_and_checkpoint) ... ok
+
+----------------------------------------------------------------------
+Ran 19 tests in 5.014s
+
+OK
+test_crash_partial_tail_resynchronises_and_is_retained (__main__.ASA.test_crash_partial_tail_resynchronises_and_is_retained) ... ok
+test_events_and_db_reconstruction (__main__.ASA.test_events_and_db_reconstruction) ... ok
+test_multichunk_append_prefix_extract_and_collision (__main__.ASA.test_multichunk_append_prefix_extract_and_collision) ... ok
+test_partial_authenticated_chunks_and_lock (__main__.ASA.test_partial_authenticated_chunks_and_lock) ... ok
+test_password_recovery_key (__main__.ASA.test_password_recovery_key) ... ok
+test_truncation_and_tamper (__main__.ASA.test_truncation_and_tamper) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 2.829s
+
+OK
+test_legacy_open_and_search (__main__.GUI.test_legacy_open_and_search) ... ok
+test_real_gui_workflow (__main__.GUI.test_real_gui_workflow) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.996s
+
+OK
+128 files of 128 KiB each (16 MiB plaintext); default parity 2 of 8; archive bytes: 28604328 append seconds: 1.614
+Quick indexed catalog seconds: 0.0008 records: 128 index checkpoints: 4
+Full verification seconds: 0.145 records: 128
+PASS. Linux, not target Windows performance or multi-TB benchmark.
+CLI verify, quick catalog, external checkpoint verification passed on synthetic reference archive.

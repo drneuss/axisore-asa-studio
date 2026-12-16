@@ -1,0 +1,20 @@
+Axisore Sealed Archive 3.0.0 — experimental v3 format.
+Extract to a NEW enclosing directory. Keep all previous installations/archives.
+1. Run Axisore_ASA_Install.bat (reuses existing ready private cryptography packages
+   if copied under dependencies/asa; otherwise downloads via existing installer).
+2. Run Axisore_ASA3_Launch.bat for the v3 explorer. New v3 creates a password archive.
+   For existing v3, Open v3 accepts password, raw key, or recovery kit.
+3. Axisore_ASA_Launch.bat and Axisore_ASA_Events_Launch.bat retain legacy v1/v2 tools.
+   Existing ASA archives remain unchanged. No automatic migration.
+4. Use Create checkpoint / Check checkpoint and retain separately. Export a recovery
+   kit, keep separately, and verify extraction. Keep independent backups.
+5. CLI: python -B Axisore_ASA3.py --help. SDK: application/asa_v3.py and
+   application/asa_v3_events.py; see examples/v3_integrate.py.
+   Existing ASA SDK modules are retained unchanged for v1/v2.
+6. Windows launcher accepts direct Python 3.12/3.13/3.14 x64, not py.exe.
+   Windows execution and installation have not been verified here.
+IMPORTANT: v3 uses fixed-size blocks, so compressible and tiny files have significant
+padding overhead. Full scan is required before append/extraction; long runs may be
+slow. V3 GUI cancellation, native drag/drop, advanced event explorer, automatic
+checkpoint policy and banknote/ScanArchive integrations are not yet implemented.
+No independent cryptographic review; use v3 as an additional copy initially.

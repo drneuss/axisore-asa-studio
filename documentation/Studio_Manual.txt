@@ -1,0 +1,57 @@
+AXISORE ASA STUDIO 0.1.0 — OPERATING AND FORMAT GUIDE
+
+Scope: A single Tk desktop workspace backed by the supplied reference ASA engines. The unified facade is application/studio_core.py; the desktop application is application/studio_gui.py. Original engine modules, CLI entry points, legacy GUI code, specifications, SDK examples and regression tests remain available. No binary-format changes. The ASA Master Capsule is the normative context together with actual release documents. Version 2 means binary format 2, using corrective engine revision 2.0.1. The version 2.0.0 engine is retained in original source distribution, not selectable as a separate binary format.
+
+FEATURES AND APPLICABILITY
+Feature                                        ASA1   ASA2   ASA3.0 ASA3.1
+Create/open/password/raw 32-byte key           yes    yes    yes    yes
+Append files and recursive folders             yes    yes    yes    yes
+Custom metadata/search/details                 yes    yes    yes    yes
+Adaptive original-engine compression           yes    yes    yes    yes
+Full content verification/extraction           yes    yes    yes    yes
+Explicit partial extraction and raw export      yes    yes    yes    yes
+Metadata-only reverse catalogue                no     yes    yes    yes
+Forward or completion-link-only catalogue      no     yes    no     no
+Redundant headers/descriptors, RS parity       no     yes    yes    yes
+Append periodic/manual index                   no     yes    yes    yes
+Change redundancy on append                    no     yes    no     no
+Set parity at creation (fixed in 3.x)          no     n/a    yes    yes
+Set index interval 1–32                         no     yes    yes    yes
+Wrapped recovery key                           yes    yes    no     no
+Encrypted recovery kit                         no     no     yes    yes
+External integrity checkpoints                  yes    yes    yes    yes
+Explicit damaged-history append                no*    yes    yes    yes
+Key-dependent shift resynchronisation          no     no     no     yes
+Native historical event row import/export/DB   yes    yes    no     no
+Standard event write (immediate or batch)       no     yes    yes    yes
+Standard event display/filter/export           proj   yes    yes    yes
+* v1 accepts declared interrupted gaps when its authenticated chain permits; no general damaged-chain append.
+proj = read-time projection of native Banknote events, not a change in format 1.
+
+CREATING AND OPENING
+Select the format explicitly when creating. For opening, Auto detects the public v1/v2 signatures or attempts authenticated v3/3.1 bootstrap. Wrong credentials and damaged headers are rejected by the reference engines; use a forced known format if applicable. Credential files may be raw 32-byte keys, wrapped legacy key files, or v3 encrypted recovery kits. Generate raw key separately or in New. A generated key remains on disk if later creation fails. No key is intentionally logged. Recovery material export asks for a separate password. The v3 kit still requires a surviving matching bootstrap copy. New refuses existing archive path/checkpoint history; choose another filename. No in-place upgrades.
+
+APPEND AND CATALOGUE
+Append files, or a recursive folder (symlink files excluded). A JSON editor accepts arbitrary metadata object; initial fields include collection_date, centre, tags and comments. Source path and relative path are added, and the engine controls reserved metadata. Format-specific caps enforced by engines. v3 parity is fixed at creation: the parity control affects new v3 archives and v2 appends only. Index interval controls subsequent supported writers. Explicit damaged-history append is off by default and separately confirmed. Sidecar checkpoint mismatch always blocks appends. No live archive, lock, selected credential or checkpoint folder may be appended. Other credential files in a selected folder cannot be reliably recognised; select sources deliberately.
+
+Browse: quick metadata-only catalogue in v2/v3; v1 requires scan. Reverse/forward/links choices in v2 use original reference APIs. Full verification validates actual payloads and reports chain/physical/bootstrap findings and discovered external checkpoints. Catalogue-only results are explicitly labelled. A complete individual record does not certify the entire archive. Search is case-insensitive across metadata. Sort column headers; Ctrl/Shift selection; Ctrl+A selects displayed items; Ctrl+C copies table values; right-click context actions. Ctrl+N/O/F, F5 available. Selection and scroll are retained across routine catalogue changes where possible. Details opens copyable raw metadata. Extract all refers to all records in the current catalogue snapshot, including records hidden by filtering; use full verification to discover incomplete records.
+
+EXTRACTION AND RECOVERY
+Ordinary extraction requires archive integrity and complete selected records, plus valid local checkpoint history. Recover Selected is explicit permission to recover surviving independently authenticated bytes where the format permits. Each record receives an exclusive output directory to avoid collisions; retained relative directory components are sanitised; extraction manifest maps output to record ID. No missing bytes fabricated. Partial v1/v2/v3 files are separate chunk files plus manifest, not reconstructed whole files. v1 is restricted by its chain. Raw damage export produces original ciphertext/bytes and manifest, not a repair. v3.1 lookahead supports 1–4096 logical slots; no guarantee of recovering all shifts or lost blocks. Preview creates a retained plaintext extracted copy under previews/ and invokes the OS-associated viewer only after consent. Protect plaintext outputs and preview directories. No automatic cleanup. Do not use preview for untrusted executable files.
+
+EVENTS
+Standard record schema 1.0: create individual event via JSON, or import JSON object/array/JSONL. Supply application/action and optional standard fields (severity, outcome, operation_id, actor, before, after, metadata, etc.), or an already complete schema object. IDs generated for unsupplied IDs. Batch size 1 for immediate records; 2–1024 for batch import; payload size cap enforced, prior batches may commit if interrupted. Before retrying uncertain writes, read event history and reconcile IDs. Standard v2/v3 event readers expose filtering by text, severity, outcome, application and date range; details, warnings, filtered JSONL export. Repeated and conflicting IDs are reported. Native event import accepts exact native row objects; native ledger export and independent Banknote SQLite reconstruction are legacy-format features. Exact native row structure for reconstruction: seq,event_id,ts,kind,entity,session,collection,payload. v3 reader only returns complete event batches; v1/v2 explicit partial recovery follows reference reader semantics. Event records represent supplied assertions, not independently verified events or trustworthy timestamps. Studio's diagnostics are separate session logs; it does not automatically create ASA event records for all GUI actions. The original event SDK supplies reusable host instrumentation.
+
+CHECKPOINTS
+Automatic local checkpoints after successful append/index/event writes, manual external create and verify, check all local sidecars. If checkpoint creation fails after a commit, archive bytes may already be committed; refresh and reconcile before retrying. Independent copies of trusted checkpoints are needed to detect rollback. v1 checkpoint protects authenticated chain/head rather than raw prefix. v2/v3 checkpoints bind raw prefix. No physical immutability without independently enforced storage controls.
+
+BACKGROUND TASKS
+Worker thread handles expensive engine operations; progress/status and cancellation request controls stay available. v2 append can cancel between chunks leaving partial records; v1/v3 appends stop between source files. Extraction stops between records. KDF, verification, index writing, event import and ongoing individual legacy/v3 file operations are not immediately cancellable; no guaranteed resume of an individual interrupted file. Reopening, full verification and explicit recovery expose retained bytes. Do not close until worker completes. Errors retain prior outputs. Report/metadata exports can include private information, so choose destinations carefully.
+
+LIMITATIONS / NOT IMPLEMENTED IN THIS INITIAL UNIFIED RELEASE
+- Windows 10 x64 is the target, not an empirically tested platform in this run. Real Windows installer/repair, Explorer integration, runtime relocation and offline dependency installation were not executed. Existing Python required; no bundled runtime or Windows executable.
+- No automatic format migration, conversion or new native DLL/.NET/7-Zip format handler. No scanner or clinical host integration changes; those are different projects. No unauthorised new format generation. Complete archive conversion requires preservation of native events, metadata caps and provenance; not claimed here.
+- Native OS drag-in/drag-out, adjustable detail split pane, inline image/hex preview, persistent GUI settings/recent archive history, pagination/virtualisation, full pause/resume, per-byte ETA, configurable columns and complete accessibility/high-DPI testing are not provided. Preview uses external viewer, not embedded rendering. Very large folder enumeration and catalogue render may be slow.
+- Full source security audit, independent interoperability, power-loss testing, multi-terabyte tests and production cryptographic analysis not performed. All inherited engine limitations in the capsule still apply. v3.0 remains alignment-dependent; 3.1 cannot recover arbitrary lost bootstrap or beyond parity/lookahead limits; v1 chain recovery is limited.
+- No automatic key recovery after total credential loss; no trusted clock; no physical WORM enforcement; no source deletion. JSON exports and previews are plaintext and remain retained. The OS/dependencies can create or remove their own working files. Advisory lock sidecars may be internally written, SQLite rebuild uses ordinary database/journal lifecycle, dependency installation follows pip lifecycle. These are disclosed exceptions to immutable source archival, not destructive archive commands.
+- No guarantee every discussed or implicitly applicable desktop convenience is complete. This version consolidates the already delivered format and core GUI functions; see acceptance review.

@@ -1,0 +1,17 @@
+AXISORE ASA EVENT LOGGING 1.0.0
+A separate application distribution based on ASA 2.0.1; both existing archive and new event interfaces are included.
+Extract the enclosing folder. If already installed, you may copy the existing dependencies/asa and downloads/asa directories here (do not overwrite existing files); otherwise use Axisore_ASA_Install.bat. Launch Axisore_ASA_Events_Launch.bat for event explorer; Axisore_ASA_Launch.bat for regular archive manager (Tools > Open standard event explorer). No admin or global Python change intended. Use a compatible direct CPython x64 (3.12–3.14). Existing private encryption dependency reused if available. Python and cryptography are not bundled.
+
+CLI (from this folder, using compatible Python):
+  python Axisore_ASA_Events.py --archive new.asa --new
+  python Axisore_ASA_Events.py --archive new.asa --append examples/events.json
+  python Axisore_ASA_Events.py --archive new.asa --list --query centre
+  python Axisore_ASA_Events.py --archive new.asa --verify --output export.jsonl
+  python Axisore_ASA_Events.py --archive new.asa --recover --list
+Use --key path for an existing 32-byte key or wrapped recovery key; otherwise interactive password. Passwords are never CLI arguments. Output is plaintext. CLI code 2 = findings; code 1 = failure. No automatic deletion. A batch JSON input may contain standard event objects or arguments for Logger.log (action and optional fields). No automatic key discovery for a new arbitrary archive.
+
+Python integration example in examples/integrate.py. Immediate mode waits for flush; batch mode is volatile until flushed. Logger is a reusable library, not an OS-wide monitoring service. Use explicit operation_id to pair attempt/outcome records and preserve corrections as independent events. For highly sensitive data, do not log secrets; protect the archive key and exported plaintext.
+
+Format documents: documentation/ASA_Event_Record_Specification_v1.0.txt and JSON Schema plus unchanged ASA2 documents. Existing v1/v2 Banknote archives can be read; old native events are projected on read. To write general events create/use ASA2. The general event explorer is read-only, unlike the standard archive manager. Native database export/rebuild remains under the standard archive manager. New Banknote standard frames require the separate 0.2.7 update.
+
+Limitations: full read/verification traverses the archive, GUI loads event rows into memory, no independent audit, no native Windows test, no physical power-loss or huge-workload test. Batched events not flushed before crash may be lost; native Banknote mirror remains asynchronous. ASA authenticates recorded bytes, not the completeness or truthfulness of logged activity. See acceptance report and spec.

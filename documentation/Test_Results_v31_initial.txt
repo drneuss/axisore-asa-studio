@@ -1,0 +1,22 @@
+test_checkpoint_and_raw_damage (test_v31.Resync.test_checkpoint_and_raw_damage) ... ok
+test_delete_one (test_v31.Resync.test_delete_one) ... ok
+test_delete_whole_slot (test_v31.Resync.test_delete_whole_slot) ... ok
+test_destroy_one_commit (test_v31.Resync.test_destroy_one_commit) ... ok
+test_destroy_two_markers (test_v31.Resync.test_destroy_two_markers) ... ok
+test_event_and_kit (test_v31.Resync.test_event_and_kit) ... ok
+test_explicit_damaged_append (test_v31.Resync.test_explicit_damaged_append) ... ok
+test_insert_large (test_v31.Resync.test_insert_large) ... ok
+test_insert_one (test_v31.Resync.test_insert_one) ... ok
+test_interrupted_append (test_v31.Resync.test_interrupted_append) ... ok
+test_lookahead_refuses_unresolved (test_v31.Resync.test_lookahead_refuses_unresolved) ... ok
+test_reopen_shift_then_append (test_v31.Resync.test_reopen_shift_then_append) ... ok
+test_shift_across_blocks (test_v31.Resync.test_shift_across_blocks) ... ok
+test_tiny_interrupted_marker (test_v31.Resync.test_tiny_interrupted_marker) ... ok
+test_two_shifts_same_block (test_v31.Resync.test_two_shifts_same_block) ... ok
+test_unique_markers_and_legacy (test_v31.Resync.test_unique_markers_and_legacy) ... ok
+test_zero_parity (test_v31.Resync.test_zero_parity) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 4.781s
+
+OK

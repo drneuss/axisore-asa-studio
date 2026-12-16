@@ -1,0 +1,20 @@
+test_bootstrap (test_v3.V3.test_bootstrap) ... ok
+test_checkpoint (test_v3.V3.test_checkpoint) ... ok
+test_event_and_recovery_kit (test_v3.V3.test_event_and_recovery_kit) ... ok
+test_excess_damage (test_v3.V3.test_excess_damage) ... ok
+test_index_recovery (test_v3.V3.test_index_recovery) ... ok
+test_interruption (test_v3.V3.test_interruption) ... ok
+test_legacy (test_v3.V3.test_legacy) ... ok
+test_metadata_and_wrong_key (test_v3.V3.test_metadata_and_wrong_key) ... ok
+test_no_clobber (test_v3.V3.test_no_clobber) ... ok
+test_parity (test_v3.V3.test_parity) ... ok
+test_password (test_v3.V3.test_password) ... ok
+test_profiles (test_v3.V3.test_profiles) ... ok
+test_raw_damage (test_v3.V3.test_raw_damage) ... ok
+test_roundtrip_and_prefix (test_v3.V3.test_roundtrip_and_prefix) ... ok
+test_truncated_parity_not_committed (test_v3.V3.test_truncated_parity_not_committed) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 5.201s
+
+OK

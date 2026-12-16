@@ -1,0 +1,102 @@
+AXISORE SEALED ARCHIVE — PROPOSAL-TO-IMPLEMENTATION AUDIT
+Scope: standalone ASA v2 architecture proposed in this conversation, and
+shared v1 functionality that must survive. Reviewed actual 2.0.0 ZIP source,
+format documents and tests; amended compatible v2 implementation to 2.0.1.
+
+Requirement / status / evidence
+1. Single encrypted append-only container: implemented; create, writer,
+   Writer.append; roundtrip prefix tests, legacy append tests.
+2. Ordinary files retained independently; arbitrary binary files including
+   corrupt images, duplicate file occurrences and retained incomplete bytes:
+   implemented; no image decoding prerequisite; raw file/partial tests.
+   Banknote automatic mirroring is a separate v0.2.5 implementation (v1).
+3. Standard lossless chunk compression before encryption: implemented;
+   Writer.file and chunk_bytes; raw/zlib selection, 1 MiB independent chunks.
+4. AES-256-GCM, scrypt, password protection, independently exportable
+   wrapped recovery key: implemented; legacy and v2 key/password tests.
+5. Independently authenticated chunks, SHA-256 linked records, HMAC
+   descriptors, external raw-prefix integrity checkpoints: implemented;
+   corruption, tamper, checkpoint/truncation and preflight tests.
+6. Encrypted metadata including date, centre, file identity, origin, tags,
+   comments, arbitrary JSON and record type: implemented. Record type now
+   explicitly exposed, source path default filled in 2.0.1. Metadata search
+   tested in GUI; metadata confidential (structural lengths remain visible).
+7. Explicit previous logical record and previous completed record offsets:
+   2.0.0 used physical frame and completion pointers only. Added separate
+   previous logical start, previous completion and previous completed file
+   metadata in 2.0.1; tested restart and interrupted logical record.
+8. Redundant global headers, authenticated headers/footers, 64-bit byte
+   offsets and four backward frame plus four completion pointers:
+   implemented; redundant descriptor, damaged completion tests.
+9. Reverse browse from EOF, skip large file payloads, independent forward
+   traversal: implemented. 2.0.1 adds direct forward metadata-only browser
+   and automatic fallback after broken reverse paths. Test destroys both
+   descriptors for SIX consecutive completions; older surviving entries
+   recovered without decoding ordinary chunks. Lost metadata itself cannot
+   be reconstructed unless another authenticated copy survives.
+10. Periodically appended encrypted/authenticated index records with parity,
+    backward index linkage and redundant metadata: implemented. 2.0.1 exposes
+    1..32 interval (default 32), explicit checkpoint even if empty, tests
+    indexed acceleration, index damage fallback and lost completion recovery.
+11. Separate physical navigation and cryptographic integrity: implemented;
+    quick catalog not verified, full scan reports chain/gap/shard damage,
+    independently validated file recovery distinct from archive integrity.
+12. Preserve partial writes; resume append after retained bad bytes;
+    recover independently valid chunks, preserve actual gaps and digests:
+    implemented; actual partial header/body/footer byte simulations and
+    gap-tamper checks. Full OS/device power-loss durability not tested.
+13. Optional Reed-Solomon erasure correction: implemented, 0/12.5/25/50%
+    over stored ciphertext (8 data shards for nonzero parity). Test all
+    pairs of erasures for 2 parity shards, selected 4-erasure cases,
+    two-shard file recovery, beyond-capacity partial recovery.
+14. Recovery without in-place repair or fabrication: implemented;
+    partial output contains separate verified chunks, offsets, manifest;
+    no archive delete/compact/replace commands. Raw damage export improved
+    in 2.0.1 to cover known damaged shards and descriptors, not just gaps.
+15. Self-indexing archive, no required external catalog/database:
+    implemented for stored file metadata. Full event ledger can be exported
+    and new compatible Banknote database reconstructed from valid events.
+    Standalone extraction/read-only recovery, not complete directory-tree
+    restore automation. Ledger reconstruction refuses uncertifiable history.
+16. Four versioned technical specs, reference fixture, reader source:
+    implemented; preserved original documents, new compatible addendum,
+    conformance tests and prior versions. Independent third-party reader
+    not implemented, no external security audit or formal standard approval.
+17. ASA v1 compatibility: implemented, legacy reader unchanged. Existing
+    v2.0.0 reference archive and checkpoint verified. No destructive migration.
+18. Storage-level durability: not software-enforceable. External trusted
+    checkpoints, separately protected keys and independent copies/WORM are
+    supported workflows, not guarantees against medium loss, total header
+    loss, key loss or administrator deletion/recreation.
+
+OUTSIDE AUTHORIZED CORE V2 FORMAT DESIGN / NOT IMPLEMENTED
+- Zstandard: previously floated for consideration, not adopted in v2.
+  DEFLATE kept to preserve interoperability. A new encoding must be specified
+  and old readers must reject it, not misinterpret data; 2.0.1 rejects unknown
+  encodings. No Zstd benchmark performed.
+- 7-Zip format handler: discussed as technically possible, not supplied.
+- Banknote Recorder v0.2.5 integration still writes ASA v1. No changes made
+  to that application or its existing archives in this standalone update.
+- Actual multi-terabyte performance, native Windows target-platform tests,
+  physical power-loss and independent security/cryptographic audit outstanding.
+- Standalone desktop conventions not all fulfilled: no native drag-and-drop,
+  full directory restoration, full preference persistence or immediate cancel
+  of verification. Full preflight/verification/extraction traverse archives.
+
+TEST EVIDENCE
+Final Linux/Xvfb run: 34 tests PASS (6 legacy, 19 prior v2, 6 new audit,
+3 GUI). Prior 32-test run passed. One intermediate run failed because a
+random ciphertext byte sequence matched a three-byte example label; that assertion
+was replaced with a long private sentinel to avoid random false positives.
+The original test source and prior release remain retained. This test is not
+an independent proof of cryptographic security. Final test log included.
+All synthetic runs and raw logs were retained in build workspace, but large
+regenerable transient artifacts are not included in the distribution.
+
+Mandatory A-I acceptance: previous review remains applicable, with the
+above corrected requirements and new evidence; portability/Windows,
+representative large workloads, all desktop conventions, external assurance
+and physical durability remain partial/unverified. No claim of complete
+51-provision or production-security certification.
+Additional interoperability check: actual original 2.0.0 reader opened the
+new 2.0.1 reference archive, verified both files and the external checkpoint.

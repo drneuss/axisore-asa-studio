@@ -1,0 +1,13 @@
+ASA v3 cryptographic profile
+Normative wire layout and exact domain separation: ASA_Format_v3.txt sections 2–5,8–9.
+AES-256-GCM via cryptography, scrypt, HKDF-SHA256 and HMAC-SHA256. All shard plaintext,
+including redundant descriptors and parity, is encrypted. CSPRNG os.urandom supplies
+master keys, salt, identifiers, nonces and padding. Random nonces have a nonzero
+collision probability; no formal maximum-volume analysis or independent review has
+been completed. Master material is retained in process memory; Python cannot guarantee
+zeroisation. Metadata appears after unlocking in RAM, and explicit exports and logs
+may be plaintext. Weak passwords permit offline guessing. File geometry and external
+metadata are visible. This is not protection against a compromised host, coercion,
+media loss, an attacker who has the key, or deletion/rollback absent external evidence.
+Do not treat the absence of visible magic as anonymity or proof of indistinguishability.
+Independent security review required before treating v3 as sole high-value backup.
